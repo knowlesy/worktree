@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { GitAPI } from '../types';
 import { WorktreeNode } from '../views/worktreeNode';
-import { addWorktree, listWorktrees } from '../git/worktreeCore';
+import { addWorktree, listWorktrees, worktreeFolder } from '../git/worktreeCore';
 
 export async function duplicateWorktreeCommand(gitApi: GitAPI, openRepositories: Set<string>, node?: WorktreeNode) {
     if (!node) {
@@ -73,8 +73,10 @@ export async function duplicateWorktreeCommand(gitApi: GitAPI, openRepositories:
             vscode.window.showInformationMessage(`No new repositories selected for duplication.`);
             return;
         }
-        const safeName = branchName.replace(/[\/\\]/g, '-').replace(/^\.+/, '').replace(/[^\w.-]/g, '');
-        const worktreeDir = `../${safeName}`;
+        if (!worktreeFolder(targetRepoPaths[0], branchName)) {
+            vscode.window.showErrorMessage('Invalid branch name provided.');
+            return;
+        }
 
         await vscode.window.withProgress({
             location: vscode.ProgressLocation.Notification,
@@ -86,9 +88,10 @@ export async function duplicateWorktreeCommand(gitApi: GitAPI, openRepositories:
 
             for (const repoPath of targetRepoPaths) {
                 try {
-                    await addWorktree(gitApi.git.path, repoPath, branchName, worktreeDir);
+                    const folder = worktreeFolder(repoPath, branchName)!;
+                    await addWorktree(gitApi.git.path, repoPath, branchName, `../${folder}`);
                     const repoUri = vscode.Uri.file(repoPath);
-                    newUris.push(vscode.Uri.file(vscode.Uri.joinPath(repoUri, '..', safeName).fsPath));
+                    newUris.push(vscode.Uri.file(vscode.Uri.joinPath(repoUri, '..', folder).fsPath));
                     successCount++;
                 } catch (error: any) {
                     vscode.window.showErrorMessage(`Failed in ${vscode.workspace.asRelativePath(repoPath)}: ${error.message}`);

@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { GitAPI } from '../types';
-import { addWorktree, listWorktrees } from '../git/worktreeCore';
+import { addWorktree, listWorktrees, worktreeFolder } from '../git/worktreeCore';
 
 export async function addWorktreeCommand(gitApi: GitAPI, openRepositories: Set<string>) {
     if (openRepositories.size === 0) {
@@ -32,7 +32,7 @@ export async function addWorktreeCommand(gitApi: GitAPI, openRepositories: Set<s
         try {
             const wts = await listWorktrees(gitApi.git.path, repoPath);
             for (const wt of wts) {
-                if (wt.branch) existingBranches.add(wt.branch);
+                if (wt.branch) existingBranches.add(wt.branch.replace('refs/heads/', ''));
             }
         } catch (e) {
             // Ignore if we can't read worktrees for a repo
@@ -76,12 +76,10 @@ export async function addWorktreeCommand(gitApi: GitAPI, openRepositories: Set<s
         branchName = branchSelection.label.replace('$(git-branch) ', '');
     }
 
-    const safeName = branchName.replace(/[\/\\]/g, '-').replace(/^\.+/, '').replace(/[^\w.-]/g, '');
-    if (!safeName) {
+    if (!worktreeFolder(targetRepoPaths[0], branchName)) {
         vscode.window.showErrorMessage('Invalid branch name provided.');
         return;
     }
-    const worktreeDir = `../${safeName}`;
 
     await vscode.window.withProgress({
         location: vscode.ProgressLocation.Notification,
@@ -93,9 +91,10 @@ export async function addWorktreeCommand(gitApi: GitAPI, openRepositories: Set<s
         
         for (const repoPath of targetRepoPaths) {
             try {
-                await addWorktree(gitApi.git.path, repoPath, branchName, worktreeDir);
+                const folder = worktreeFolder(repoPath, branchName)!;
+                await addWorktree(gitApi.git.path, repoPath, branchName, `../${folder}`);
                 const repoUri = vscode.Uri.file(repoPath);
-                newUris.push(vscode.Uri.file(vscode.Uri.joinPath(repoUri, '..', safeName).fsPath));
+                newUris.push(vscode.Uri.file(vscode.Uri.joinPath(repoUri, '..', folder).fsPath));
                 successCount++;
             } catch (error: any) {
                 vscode.window.showErrorMessage(`Failed in ${vscode.workspace.asRelativePath(repoPath)}: ${error.message}`);

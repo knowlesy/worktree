@@ -24,7 +24,7 @@ export class WorktreeNode extends vscode.TreeItem {
         super(label, vscode.TreeItemCollapsibleState.None);
 
         this.description = vscode.workspace.asRelativePath(worktree.path, false);
-        this.tooltip = `Path: ${worktree.path}\nCommit: ${worktree.commit}`;
+        this.tooltip = `Path: ${worktree.path}` + (worktree.commit ? `\nCommit: ${worktree.commit}` : '');
         this.iconPath = new vscode.ThemeIcon(worktree.isBare ? 'file-directory' : 'git-branch');
         this.contextValue = 'worktree';
     }

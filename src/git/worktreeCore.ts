@@ -1,12 +1,25 @@
 import { execFile } from 'child_process';
+import { existsSync } from 'fs';
+import * as path from 'path';
 import { promisify } from 'util';
 import { WorktreeInfo } from '../types';
 
 const execFileAsync = promisify(execFile);
 
+/**
+ * Folder for a branch's worktree, next to the repository: `<branch>`, or `<repo>-<branch>` when that is
+ * taken (repositories side by side would otherwise all want the same one). Undefined if the branch name
+ * has no characters that can be used.
+ */
+export function worktreeFolder(repoPath: string, branchName: string): string | undefined {
+    const safeName = branchName.replace(/[\/\\]/g, '-').replace(/^\.+/, '').replace(/[^\w.-]/g, '');
+    if (!safeName) return undefined;
+    return existsSync(path.join(repoPath, '..', safeName)) ? `${path.basename(repoPath)}-${safeName}` : safeName;
+}
+
 export async function branchExists(gitPath: string, repoPath: string, branchName: string): Promise<boolean> {
     try {
-        await execFileAsync(gitPath, ['rev-parse', '--verify', branchName], { cwd: repoPath });
+        await execFileAsync(gitPath, ['rev-parse', '--verify', '--quiet', `refs/heads/${branchName}`], { cwd: repoPath });
         return true;
     } catch {
         return false;
