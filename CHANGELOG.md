@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Duplicating a branch whose name has no characters usable in a folder name shows a clear error.
 - The tooltip of a bare repository no longer says `Commit: undefined`.
 
+### Changed
+- New icon.
+
 ## [1.1.0] - 2026-07-17
 
 ### Added

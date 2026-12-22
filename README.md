@@ -1,7 +1,7 @@
 # Git Worktrees Native
 
 <p align="center">
-  <img src="icon.jpg" width="128" alt="Git Worktrees Native Logo">
+  <img src="icon.png" width="128" alt="Git Worktrees Native Logo">
 </p>
 
 <p align="center">
