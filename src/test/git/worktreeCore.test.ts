@@ -264,7 +264,7 @@ describe('branchExists', () => {
         expect(result).toBe(true);
         expect(mockExecFile).toHaveBeenCalledWith(
             GIT,
-            ['rev-parse', '--verify', 'existing-branch'],
+            ['rev-parse', '--verify', '--quiet', 'refs/heads/existing-branch'],
             { cwd: REPO },
             expect.any(Function),
         );

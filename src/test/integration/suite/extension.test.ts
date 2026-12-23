@@ -11,17 +11,17 @@ suite('Extension Integration Test Suite', () => {
     });
 
     test('Extension should be present', () => {
-        assert.ok(vscode.extensions.getExtension('your-publisher-name.git-worktrees-native'));
+        assert.ok(vscode.extensions.getExtension('knowlesy.git-worktrees-native'));
     });
 
     test('Extension should activate successfully', async () => {
-        const ext = vscode.extensions.getExtension('your-publisher-name.git-worktrees-native')!;
+        const ext = vscode.extensions.getExtension('knowlesy.git-worktrees-native')!;
         await ext.activate();
         assert.strictEqual(ext.isActive, true);
     });
 
     test('Git API should be available and recognize the dummy repo', async () => {
-        const ext = vscode.extensions.getExtension('your-publisher-name.git-worktrees-native')!;
+        const ext = vscode.extensions.getExtension('knowlesy.git-worktrees-native')!;
         await ext.activate();
 
         const gitExtension = vscode.extensions.getExtension<GitExtension>('vscode.git');
