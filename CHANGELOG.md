@@ -5,6 +5,12 @@ All notable changes to the "git-worktrees-native" extension will be documented i
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.2] - 2026-12-23
+
+### Changed
+- Search keywords, so the extension is easier to find.
+- README: a screenshot replaces the logo, and the outdated build badge is gone.
+
 ## [1.1.1] - 2026-12-22
 
 ### Fixed
